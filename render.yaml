@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: asistencia-qr
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: APP_SECRET
+        generateValue: true
+      - key: QR_SECRET
+        generateValue: true
+      - key: APP_TIMEZONE
+        value: America/Argentina/Buenos_Aires
+      - key: QR_INTERVAL_SECONDS
+        value: 10
