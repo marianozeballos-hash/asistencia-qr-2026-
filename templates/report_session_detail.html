@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="inline" style="margin-bottom:12px">
+  <a href="{{ url_for('course_detail', course_id=session.course_id) }}">← Materia</a>
+  <a href="{{ url_for('session_qr', session_id=session.id) }}">Ver QR</a>
+</div>
+<div class="card">
+  <h2>{{ session.course_name }}</h2>
+  <p>{{ session.class_date }} {% if session.label %}· {{ session.label }}{% endif %}</p>
+  <table>
+    <tr><th>Alumno</th><th>Estado</th><th>Origen</th><th>Última marca</th><th>Observación</th><th>Total ausentes</th><th>Corrección manual</th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.full_name }}</td>
+      <td>
+        <span class="badge {{ 'present' if r.status == 'present' else 'absent' }}">{{ 'Presente' if r.status == 'present' else 'Ausente' }}</span>
+      </td>
+      <td>{{ r.source }}</td>
+      <td class="small">{{ r.submitted_at or '-' }}</td>
+      <td class="small">{{ r.notes or '-' }}</td>
+      <td><strong>{{ r.total_absences }}</strong></td>
+      <td>
+        <form method="post" action="{{ url_for('update_attendance', session_id=session.id, student_id=r.student_id) }}">
+          <div class="inline">
+            <select name="status" style="width:auto">
+              <option value="present" {% if r.status == 'present' %}selected{% endif %}>Presente</option>
+              <option value="absent" {% if r.status == 'absent' %}selected{% endif %}>Ausente</option>
+            </select>
+            <input name="notes" placeholder="Motivo" value="{{ r.notes or '' }}" style="max-width:180px">
+            <button type="submit" class="secondary">Guardar</button>
+          </div>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

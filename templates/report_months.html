@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="inline" style="margin-bottom:12px"><a href="{{ url_for('home') }}">← Inicio</a></div>
+<div class="card">
+  <h2>Reporte por mes</h2>
+  <table>
+    <tr><th>Mes</th><th>Materia</th><th>Clases</th><th>Presentes</th><th>Ausentes</th><th></th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.month }}</td>
+      <td>{{ r.course_name }}</td>
+      <td>{{ r.classes_count }}</td>
+      <td>{{ r.total_present or 0 }}</td>
+      <td>{{ r.total_absent or 0 }}</td>
+      <td><a href="{{ url_for('report_course_matrix', course_id=r.course_id, month=r.month) }}">Ver detalle</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

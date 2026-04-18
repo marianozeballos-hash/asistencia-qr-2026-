@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="inline" style="margin-bottom:12px">
+  <a href="{{ url_for('course_detail', course_id=course.id) }}">← Materia</a>
+</div>
+<div class="card" style="overflow:auto">
+  <h2>{{ course.name }}</h2>
+  <p>Informe {{ month_label(selected_month) }}</p>
+  <table class="matrix">
+    <tr>
+      <th class="name">Alumno</th>
+      {% for s in sessions %}
+        <th>{{ s.class_date }}<br><span class="small">{{ s.label or '-' }}</span></th>
+      {% endfor %}
+      <th>Total ausentes</th>
+    </tr>
+    {% for st in students %}
+      <tr>
+        <td class="name">{{ st.full_name }}</td>
+        {% for s in sessions %}
+          {% set status = attendance_map.get(st.id, {}).get(s.id, 'absent') %}
+          <td>
+            <span class="badge {{ 'present' if status == 'present' else 'absent' }}">{{ 'P' if status == 'present' else 'A' }}</span>
+          </td>
+        {% endfor %}
+        <td><strong>{{ total_absences_map.get(st.id, 0) }}</strong></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="999">No hay alumnos cargados.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="inline" style="margin-bottom:12px">
+  <a href="{{ url_for('home') }}">← Inicio</a>
+  <a href="{{ url_for('report_course_matrix', course_id=course.id) }}">Ver informe completo</a>
+</div>
+<h2>{{ course.name }}</h2>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Cargar padrón</h3>
+    <form method="post" action="{{ url_for('add_students', course_id=course.id) }}">
+      <textarea name="students_text" rows="10" placeholder="Un alumno por línea&#10;Pérez Juan&#10;García Ana"></textarea>
+      <div style="margin-top:10px"><button type="submit">Guardar alumnos</button></div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Agregar fechas manualmente</h3>
+    <form method="post" action="{{ url_for('add_schedule', course_id=course.id) }}">
+      <input name="label_prefix" value="Clase" placeholder="Prefijo de etiqueta">
+      <textarea name="dates_text" rows="10" placeholder="Una fecha por línea&#10;2026-04-20&#10;2026-04-27"></textarea>
+      <div style="margin-top:10px"><button type="submit">Guardar cronograma</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Generar cronograma</h3>
+    <form method="post" action="{{ url_for('generate_schedule', course_id=course.id) }}">
+      <label>Fecha inicial</label>
+      <input type="date" name="start_date">
+      <label>Fecha final</label>
+      <input type="date" name="end_date">
+      <label>Prefijo</label>
+      <input name="label_prefix" value="Clase">
+      <div class="inline" style="margin:10px 0">
+        <label><input type="checkbox" name="weekdays" value="0" style="width:auto"> Lunes</label>
+        <label><input type="checkbox" name="weekdays" value="1" style="width:auto"> Martes</label>
+        <label><input type="checkbox" name="weekdays" value="2" style="width:auto"> Miércoles</label>
+        <label><input type="checkbox" name="weekdays" value="3" style="width:auto"> Jueves</label>
+        <label><input type="checkbox" name="weekdays" value="4" style="width:auto"> Viernes</label>
+      </div>
+      <button type="submit">Generar</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Abrir clase</h3>
+    <form method="post" action="{{ url_for('create_session') }}">
+      <input type="hidden" name="course_id" value="{{ course.id }}">
+      <label>Fecha</label>
+      <input type="date" name="class_date">
+      <label>Etiqueta</label>
+      <input name="label" placeholder="Ej. Clase 7">
+      <div style="margin-top:10px"><button type="submit">Abrir clase con QR</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Alumnos ({{ students|length }})</h3>
+    <table>
+      {% for st in students %}
+      <tr><td>{{ st.full_name }}</td></tr>
+      {% else %}
+      <tr><td>No hay alumnos cargados.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Cronograma ({{ sessions|length }})</h3>
+    <table>
+      <tr><th>Fecha</th><th>Clase</th><th>P</th><th>A</th><th></th></tr>
+      {% for s in sessions %}
+      <tr>
+        <td>{{ s.class_date }}</td>
+        <td>{{ s.label or '-' }}</td>
+        <td>{{ s.present_count or 0 }}</td>
+        <td>{{ s.absent_count or 0 }}</td>
+        <td class="inline">
+          <a href="{{ url_for('report_session_detail', session_id=s.id) }}">Detalle</a>
+          {% if s.is_open %}
+            <a href="{{ url_for('session_qr', session_id=s.id) }}">QR</a>
+          {% else %}
+            <form method="post" action="{{ url_for('open_session', session_id=s.id) }}"><button type="submit" class="secondary">Abrir</button></form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">No hay clases cargadas.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Informe mensual</h3>
+  <div class="inline">
+    <a href="{{ url_for('report_course_matrix', course_id=course.id) }}">Ver todas las clases</a>
+    {% for m in months %}
+      <a href="{{ url_for('report_course_matrix', course_id=course.id, month=m.month) }}">{{ m.month }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

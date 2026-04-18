@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Nueva materia</h2>
+    <form method="post" action="{{ url_for('create_course') }}">
+      <input name="name" placeholder="Ej. Derecho del Trabajo - Comisión 1">
+      <div style="margin-top:10px"><button type="submit">Crear materia</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Clases abiertas</h2>
+    {% if open_sessions %}
+      <ul>
+      {% for s in open_sessions %}
+        <li><a href="{{ url_for('session_qr', session_id=s.id) }}">{{ s.course_name }} · {{ s.class_date }}{% if s.label %} · {{ s.label }}{% endif %}</a></li>
+      {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No hay clases abiertas.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Materias</h2>
+  <table>
+    <tr><th>Materia</th><th>Alumnos</th><th>Clases</th><th></th></tr>
+    {% for c in courses %}
+      <tr>
+        <td>{{ c.name }}</td>
+        <td>{{ c.students_count }}</td>
+        <td>{{ c.sessions_count }}</td>
+        <td><a href="{{ url_for('course_detail', course_id=c.id) }}">Administrar</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4">Todavía no hay materias.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="inline">
+  <a href="{{ url_for('report_classes') }}">Reporte por clase</a>
+  <a href="{{ url_for('report_months') }}">Reporte por mes</a>
+</div>
+{% endblock %}

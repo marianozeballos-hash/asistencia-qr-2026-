@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card" style="max-width:520px;margin:0 auto">
+  <h2>{{ session.course_name }}</h2>
+  <p>{{ session.class_date }} {% if session.label %}· {{ session.label }}{% endif %}</p>
+  <form method="post">
+    <input type="hidden" name="code" value="{{ code }}">
+    <label>Apellido y nombre</label>
+    <input name="student_name" placeholder="Debe coincidir con el padrón">
+    <div style="margin-top:12px"><button type="submit">Registrar asistencia</button></div>
+  </form>
+</div>
+{% endblock %}

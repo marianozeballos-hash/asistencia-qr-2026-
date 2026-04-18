@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="inline" style="margin-bottom:12px"><a href="{{ url_for('home') }}">← Inicio</a></div>
+<div class="card">
+  <h2>Reporte por clase</h2>
+  <table>
+    <tr><th>Materia</th><th>Fecha</th><th>Clase</th><th>Presentes</th><th>Ausentes</th><th>Estado</th><th></th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.course_name }}</td>
+      <td>{{ r.class_date }}</td>
+      <td>{{ r.label or '-' }}</td>
+      <td>{{ r.present_count or 0 }}</td>
+      <td>{{ r.absent_count or 0 }}</td>
+      <td>{{ 'Abierta' if r.is_open else 'Cerrada' }}</td>
+      <td><a href="{{ url_for('report_session_detail', session_id=r.id) }}">Ver detalle</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
